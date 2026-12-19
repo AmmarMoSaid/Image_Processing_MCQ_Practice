@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Image Processing — Interactive Practice &amp; Quiz Bank (Sections 1–6)</title>
+<style>
+  :root {
+    --base-bg: #EFFDF9;
+    --tint: #CAF2E6;
+    --border: #9CDECB;
+    --accent-text: #07503B;
+    --ink: #062C21;
+    --muted: #275849;
+    --shape: #0C795A;
+    --badge-bg: #086349;
+    --white: #FFFFFF;
+    --err-bg: #FFF1F2;
+    --err-border: #FDA4AF;
+    --err-text: #9F1239;
+    --ok-bg: #D1FAE5;
+    --ok-border: #0C795A;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--base-bg);
+    color: var(--ink);
+    font-family: 'Segoe UI', 'DejaVu Sans', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* Header / Hero */
+  .hero {
+    background: var(--tint);
+    border: 2px solid var(--border);
+    border-left: 7px solid var(--shape);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--badge-bg);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    color: var(--accent-text);
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Controls Card */
+  .controls {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Mode Switcher */
+  .mode-group {
+    display: inline-flex;
+    background: var(--base-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--accent-text);
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 8px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mode-btn.active {
+    background: var(--badge-bg);
+    color: var(--white);
+    box-shadow: 0 2px 6px rgba(8, 99, 73, 0.22);
+  }
+  .mode-btn:hover:not(.active) {
+    background: var(--tint);
+  }
+
+  /* Utility Buttons */
+  .util-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn-outline {
+    background: var(--base-bg);
+    border: 1.4px solid var(--border);
+    color: var(--accent-text);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-outline:hover {
+    background: var(--tint);
+    border-color: var(--shape);
+  }
+  .btn-primary {
+    background: var(--badge-bg);
+    border: 1.4px solid var(--badge-bg);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 10px 20px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary:hover {
+    background: var(--shape);
+    border-color: var(--shape);
+  }
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Section Filter Pills */
+  .sec-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sec-pill {
+    background: var(--base-bg);
+    border: 1.3px solid var(--border);
+    color: var(--accent-text);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sec-pill.active {
+    background: var(--shape);
+    border-color: var(--shape);
+    color: var(--white);
+  }
+  .sec-pill:hover:not(.active) {
+    background: var(--tint);
+  }
+
+  /* Definitions Drawer */
+  .def-drawer {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-left: 5px solid var(--shape);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    display: none;
+  }
+  .def-drawer.open { display: block; }
+  .def-drawer h3 {
+    margin: 0 0 10px;
+    color: var(--accent-text);
+    font-size: 15.5px;
+  }
+  .def-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 10px;
+  }
+  .def-mini {
+    background: var(--base-bg);
+    border: 1.2px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.8px;
+  }
+  .def-mini-title {
+    font-weight: 700;
+    color: var(--accent-text);
+    margin-bottom: 4px;
+  }
+  .def-mini code {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 1px 4px;
+    border-radius: 4px;
+    color: var(--accent-text);
+    font-size: 12px;
+  }
+
+  /* Status & Progress Bar */
+  .status-bar {
+    background: var(--tint);
+    border: 1.4px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--accent-text);
+  }
+  .progress-wrap {
+    flex: 1;
+    min-width: 160px;
+    height: 10px;
+    background: var(--base-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--shape);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  /* Practice Navigator Dots */
+  .nav-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .nav-dot {
+    width: 30px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1.2px solid var(--border);
+    background: var(--white);
+    color: var(--accent-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s;
+  }
+  .nav-dot.current {
+    border: 2px solid var(--badge-bg);
+    background: var(--tint);
+  }
+  .nav-dot.dot-ok {
+    background: var(--badge-bg);
+    border-color: var(--badge-bg);
+    color: var(--white);
+  }
+  .nav-dot.dot-wrong {
+    background: var(--err-text);
+    border-color: var(--err-text);
+    color: var(--white);
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(7, 80, 59, 0.04);
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .q-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .q-num {
+    background: var(--badge-bg);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+  .q-sec-tag {
+    background: var(--tint);
+    color: var(--accent-text);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+  .q-text {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 14px;
+  }
+
+  /* Options */
+  .opts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 640px) {
+    .opts-grid { grid-template-columns: 1fr; }
+  }
+  .opt-btn {
+    text-align: left;
+    background: var(--base-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink);
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--tint);
+    border-color: var(--shape);
+  }
+  .opt-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--tint);
+    border: 1px solid var(--border);
+    color: var(--accent-text);
+    font-weight: 700;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .opt-btn.selected {
+    background: var(--tint);
+    border: 2px solid var(--badge-bg);
+  }
+  .opt-btn.selected .opt-letter {
+    background: var(--badge-bg);
+    color: var(--white);
+    border-color: var(--badge-bg);
+  }
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border: 2px solid var(--ok-border);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .opt-btn.correct .opt-letter {
+    background: var(--badge-bg);
+    color: var(--white);
+    border-color: var(--badge-bg);
+  }
+  .opt-btn.wrong {
+    background: var(--err-bg);
+    border: 2px solid var(--err-border);
+    color: var(--err-text);
+  }
+  .opt-btn.wrong .opt-letter {
+    background: var(--err-text);
+    color: var(--white);
+    border-color: var(--err-text);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* Explanation Feedback Box */
+  .exp-box {
+    margin-top: 14px;
+    border-radius: 9px;
+    padding: 12px 15px;
+    font-size: 13.5px;
+    border: 1.4px solid var(--border);
+    background: var(--base-bg);
+    border-left: 5px solid var(--shape);
+  }
+  .exp-box.is-wrong {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    border-left: 5px solid var(--err-text);
+  }
+  .exp-box.is-correct {
+    background: var(--ok-bg);
+    border-color: var(--border);
+    border-left: 5px solid var(--badge-bg);
+  }
+  .exp-header {
+    font-weight: 700;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent-text);
+  }
+  .exp-box.is-wrong .exp-header { color: var(--err-text); }
+  .exp-en { color: var(--ink); margin-bottom: 4px; }
+  .exp-ar {
+    direction: rtl;
+    text-align: right;
+    color: var(--muted);
+    font-size: 13.5px;
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* Practice Footer Nav */
+  .practice-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    gap: 10px;
+  }
+
+  /* Quiz Summary Banner */
+  .summary-card {
+    background: var(--tint);
+    border: 2px solid var(--shape);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .score-big {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent-text);
+    line-height: 1.1;
+  }
+  .score-sub {
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .quiz-submit-bar {
+    position: sticky;
+    bottom: 14px;
+    background: var(--white);
+    border: 2px solid var(--shape);
+    border-radius: 12px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 6px 20px rgba(7, 80, 59, 0.14);
+    margin-top: 18px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">Image Processing &amp; OpenCV — Sections 1–6 Interactive Study Hub</div>
+    <h1>Interactive Practice &amp; Quiz Bank (64 MCQs)</h1>
+    <p>Switch between <strong>Practice Mode</strong> (instant question-by-question feedback) and <strong>Quiz Mode</strong> (solve all at once &amp; grade), with full explanations for every right or wrong answer.</p>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="ctrl-row">
+      <div class="mode-group" role="tablist">
+        <button id="btn-practice" class="mode-btn active" onclick="setMode('practice')">🎯 Practice Mode (سؤال بسؤال)</button>
+        <button id="btn-quiz" class="mode-btn" onclick="setMode('quiz')">📝 Quiz Mode (امتحان كامل)</button>
+      </div>
+      <div class="util-group">
+        <button class="btn-outline" id="btn-defs" onclick="toggleDefs()">📖 Definitions &amp; Formulas</button>
+        <button class="btn-outline" onclick="shuffleQuestions()">🔀 Shuffle</button>
+        <button class="btn-outline" onclick="resetCurrent()">↺ Reset</button>
+      </div>
+    </div>
+    <div class="sec-pills" id="sec-pills"></div>
+  </div>
+
+  <!-- COLLAPSIBLE DEFINITIONS -->
+  <div class="def-drawer" id="def-drawer">
+    <h3>📖 Quick English Definitions &amp; Essential Formulas</h3>
+    <div class="def-grid" id="def-grid"></div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span id="status-left">Question 1 of 64</span>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <span id="status-right">Score: 0 / 0</span>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <div id="app"></div>
+
+</div>
+
+<script>
+// ============================================================================
+// 1. SECTION DEFINITIONS & 64 VERIFIED QUESTIONS (EN + AR EXPLANATIONS)
+// ============================================================================
+const SECTIONS = [
+  { id: 'all', label: 'All Sections (64)' },
+  { id: 1, label: 'Sec 1: Spatial Filtering' },
+  { id: 2, label: 'Sec 2: OpenCV Basics' },
+  { id: 3, label: 'Sec 3: Code & Histogram' },
+  { id: 4, label: 'Sec 4: 2D Transformations' },
+  { id: 5, label: 'Sec 5: Edge Detection' },
+  { id: 6, label: 'Sec 6: Hist. Equalization' },
+];
+
+const DEFINITIONS = [
+  { sec: 1, title: 'Sec 1 — Spatial Filtering', html: 'Slides a 3×3 kernel over pixels. <strong>No-padding output:</strong> <code>(H−2)×(W−2)</code>. <strong>Min</strong> removes Salt (255), <strong>Max</strong> removes Pepper (0), <strong>Median</strong> removes Salt-and-Pepper (all Non-Linear / Order-Statistic).' },
+  { sec: 2, title: 'Sec 2 — OpenCV Point Ops', html: '<code>cv.imread(path, 0)</code> loads grayscale. Normalize: <code>img / 255</code> → [0, 1]. Negative: <code>1 − r</code> or <code>255 − r</code>. Thresholding maps pixels to 0 or 1 via <code>if/else</code>.' },
+  { sec: 3, title: 'Sec 3 — Filtering Code & Histogram', html: 'Loops use <code>range(1, row−1)</code> to avoid border overflow. Sorted 9 neighbors <code>s = np.sort(vect)</code>: Min=<code>s[0]</code>, Median=<code>s[4]</code>, Max=<code>s[−1]</code>. Gray levels <code>L = 2^b</code>.' },
+  { sec: 4, title: 'Sec 4 — 2D Transformations', html: 'Homogeneous <code>3×3</code> matrices: <strong>T</strong> (x+tx, y+ty), <strong>S</strong> (sx·x, sy·y; default=1), <strong>R</strong> (x cosθ−y sinθ, x sinθ+y cosθ; +θ=CCW), <strong>Sh</strong> (x+Shx·y, y+Shy·x), <strong>Ref</strong> (±1), <strong>Pivot</strong>: <code>T(+)·M·T(−)</code>.' },
+  { sec: 5, title: 'Sec 5 — Edge Detection', html: '<strong>Laplacian:</strong> 2nd derivative, isotropic (4n: ±4, 8n: ±8). <strong>Sobel</strong> (±2 center, better smoothing) &amp; <strong>Prewitt</strong> (±1): 1st derivative, <code>G = √(Gx²+Gy²)</code>. Mask sum = <code>0</code>. Use <code>float32</code> then <code>np.clip</code>.' },
+  { sec: 6, title: 'Sec 6 — Histogram Equalization', html: '<code>PDF = nk / (M×N)</code> (sum=1), <code>CDF = np.cumsum(PDF)</code> (ends at 1), <code>sk = round(CDF×(L−1))</code>. Code: <code>np.bincount(..., minlength=256)</code>, LUT <code>histogram_map[p]</code>, <code>np.reshape</code>.' },
+];
+
+const QUESTIONS = [
+  // SEC 1
+  { id: 1, sec: 1, q: 'Which of the following is a non-linear (order-statistic) spatial filter?', opts: ['Mean filter', 'Gaussian filter', 'Median filter', 'Laplacian filter'], ans: 2, expEn: 'Max, Min, and Median are non-linear (order-statistic) filters because they sort pixel values instead of computing a linear weighted sum.', expAr: 'فلاتر Max و Min و Median كلها فلاتر غير خطية (Non-linear / Order-statistic) لأنها تعتمد على ترتيب القيم، بينما Mean و Gaussian و Laplacian خطية.' },
+  { id: 2, sec: 1, q: 'Applying a 3×3 filter to a 5×5 image with NO padding (valid region only) gives an output size of:', opts: ['5×5', '3×3', '4×4', '7×7'], ans: 1, expEn: 'With no padding and a 3×3 kernel, 1 pixel is lost on each side: (5 − 2) × (5 − 2) = 3×3.', expAr: 'بدون Padding، نافذة 3×3 بتفقد صف من فوق وصف من تحت وعمود من اليمين وعمود من الشمال، إذن الناتج = (5−2)×(5−2) = 3×3.' },
+  { id: 3, sec: 1, q: 'The Min filter is most effective for removing:', opts: ['Salt (white, 255) noise', 'Pepper (black, 0) noise', 'Motion blur', 'Periodic noise'], ans: 0, expEn: 'Min filter replaces the center with the smallest neighbor, eliminating isolated bright white (255) Salt noise.', expAr: 'فلتر Min بيختار أصغر قيمة في النافذة، فلو في نقطة بيضاء (Salt = 255) بتختفي وتستبدل بقيمة أصغر من جيرانها.' },
+  { id: 4, sec: 1, q: 'The Max filter is most useful for removing:', opts: ['Salt (white) noise', 'Gaussian noise', 'Pepper (black, 0) noise', 'Low contrast'], ans: 2, expEn: 'Max filter selects the largest neighbor value, eliminating isolated dark black (0) Pepper noise.', expAr: 'فلتر Max بيختار أكبر قيمة في النافذة، فلو في نقطة سوداء (Pepper = 0) بتختفي وتستبدل بقيمة أكبر من جيرانها.' },
+  { id: 5, sec: 1, q: 'Which filter is most effective for removing Salt-and-Pepper noise while preserving edges?', opts: ['Mean filter', 'Median filter', 'Sobel filter', 'Max filter'], ans: 1, expEn: 'Median filter ignores extreme outliers (both 0 and 255) by picking the middle sorted value, preserving sharp edges.', expAr: 'فلتر Median بيرتب القيم وياخد اللي في النص، فبيشيل النقط السوداء (0) والبيضاء (255) معاً بدون ما يبوّظ الحواف.' },
+  { id: 6, sec: 1, q: 'What is the Median of the 3×3 neighborhood {10, 20, 200, 15, 25, 30, 18, 22, 21}?', opts: ['21', '20', '25', '22'], ans: 0, expEn: 'Sorted values: {10, 15, 18, 20, [21], 22, 25, 30, 200}. The 5th (middle) value is 21.', expAr: 'بعد الترتيب التصاعدي: {10, 15, 18, 20, 21, 22, 25, 30, 200}، القيمة الخامسة (الوسيط في النص) هي 21.' },
+  { id: 7, sec: 1, q: 'What is the output of a Min filter on the neighborhood {10, 20, 200, 15, 25, 30, 18, 22, 21}?', opts: ['200', '21', '15', '10'], ans: 3, expEn: 'Min filter picks the smallest number in the 3×3 window, which is 10.', expAr: 'فلتر Min بيختار أصغر رقم في النافذة وهو 10.' },
+  { id: 8, sec: 1, q: 'What is the output of a Max filter on the neighborhood {10, 20, 200, 15, 25, 30, 18, 22, 21}?', opts: ['10', '30', '200', '25'], ans: 2, expEn: 'Max filter picks the largest number in the 3×3 window, which is 200.', expAr: 'فلتر Max بيختار أكبر رقم في النافذة وهو 200.' },
+
+  // SEC 2
+  { id: 9, sec: 2, q: 'In OpenCV, what does the flag 0 do in cv.imread("image.jpg", 0)?', opts: ['Loads the image in RGB color', 'Loads the image in Grayscale', 'Resizes the image to 0×0', 'Saves the image to disk'], ans: 1, expEn: 'Passing 0 as the second argument in cv.imread() reads the image as a single-channel Grayscale image.', expAr: 'الرقم 0 في دالة cv.imread بيقرأ الصورة كصورة رمادية (Grayscale) من قناة واحدة.' },
+  { id: 10, sec: 2, q: 'Dividing an 8-bit grayscale image by 255 (img = img / 255) converts pixel values to the range:', opts: ['[0.0, 1.0]', '[−1.0, 1.0]', '[0, 128]', '[1, 256]'], ans: 0, expEn: 'Normalizing by dividing by the max 8-bit value (255) maps 0 → 0.0 and 255 → 1.0.', expAr: 'القسمة على 255 بتعمل تطبيع (Normalization) لقيم البكسلات فتتحول من المدى [0, 255] للمدى [0.0, 1.0].' },
+  { id: 11, sec: 2, q: 'After normalizing an 8-bit image by dividing by 255, a pixel with original value 204 becomes:', opts: ['0.2', '0.5', '0.8', '1.0'], ans: 2, expEn: '204 / 255 = 0.8.', expAr: 'بحسبة مباشرة: 204 ÷ 255 = 0.8.' },
+  { id: 12, sec: 2, q: 'For a 2D grayscale image, height, width = np.shape(img) returns:', opts: ['The min and max intensities', 'The sum of all pixels', 'The number of color channels', 'The number of rows (height) and columns (width)'], ans: 3, expEn: 'np.shape(img) returns (rows, cols) = (height, width) for a 2D grayscale matrix.', expAr: 'دالة np.shape بترجع أبعاد المصفوفة: عدد الصفوف (height) وعدد الأعمدة (width).' },
+  { id: 13, sec: 2, q: 'In a normalized image [0, 1], the negative (1 − r) of a pixel with value 0.8 is:', opts: ['0.8', '0.2', '1.8', '0.5'], ans: 1, expEn: 'Image negative in [0, 1] is s = 1 − r = 1 − 0.8 = 0.2.', expAr: 'معكوس الصورة (Negative) في المدى [0, 1] هو 1 − r، إذن 1 − 0.8 = 0.2.' },
+  { id: 14, sec: 2, q: 'In an 8-bit image [0, 255], the negative (255 − r) of a pixel with value 50 is:', opts: ['195', '206', '255', '205'], ans: 3, expEn: 'For 8-bit images, s = (L − 1) − r = 255 − 50 = 205.', expAr: 'في صور 8-bit بنطرح من 255: إذن 255 − 50 = 205.' },
+  { id: 15, sec: 2, q: 'What is the purpose of cv.waitKey(0) after cv.imshow()?', opts: ['Pauses the window until any key is pressed', 'Closes the window immediately after 0 ms', 'Converts the image to uint8', 'Applies a median filter'], ans: 0, expEn: 'cv.waitKey(0) waits indefinitely for a keyboard event so the displayed image window stays open.', expAr: 'دالة cv.waitKey(0) بتثبّت نافذة عرض الصورة مفتوحة لحد ما المستخدم يضغط على أي مفتاح.' },
+  { id: 16, sec: 2, q: 'Replacing each pixel with 1 if it meets a condition and 0 otherwise is known as:', opts: ['Rotation', 'Shearing', 'Thresholding (Binarization)', 'Histogram Equalization'], ans: 2, expEn: 'Mapping pixels to binary values {0, 1} using a condition is Thresholding (Binarization).', expAr: 'تحويل البكسلات إلى 0 (أسود) أو 1 (أبيض) بناءً على شرط محدد يسمى Thresholding / Binarization.' },
+
+  // SEC 3
+  { id: 17, sec: 3, q: 'Why do 3×3 spatial filter loops run over range(1, row−1) and range(1, col−1)?', opts: ['To speed up execution by 50%', 'To avoid accessing out-of-bounds indices at the 1-pixel border', 'To convert grayscale to binary', 'To increase image resolution'], ans: 1, expEn: 'Skipping the 1-pixel outer border ensures [r−1..r+1][c−1..c+1] always stays within valid array bounds.', expAr: 'تخطّي الإطار الخارجي بسمك بكسل واحد يمنع حدوث IndexError عند الوصول للجيران [r-1] أو [r+1].' },
+  { id: 18, sec: 3, q: 'What does new_image = np.zeros((row, col)) create in Python?', opts: ['A 2D array of zeros with the same dimensions as the image', 'A 1D list of ones', 'A 3×3 Sobel mask', 'A histogram array of length 256'], ans: 0, expEn: 'np.zeros((row, col)) allocates a zero-filled 2D NumPy array matching the image size to store filtered output.', expAr: 'ينشئ مصفوفة ثنائية الأبعاد مملوءة بالأصفار بنفس أبعاد الصورة الأصلية لتخزين ناتج الفلتر.' },
+  { id: 19, sec: 3, q: 'If s = np.sort(vect) contains 9 sorted neighborhood pixels, which index gives the Median?', opts: ['s[0]', 's[8]', 's[s.size // 2] (index 4)', 's[9]'], ans: 2, expEn: 'For 9 elements (indices 0..8), integer division 9 // 2 = 4 gives the exact middle element (Median).', expAr: 'لـ 9 عناصر (من الفهرس 0 إلى 8)، القسمة الصحيحة 9 // 2 = 4 تعطي العنصر الأوسط (الوسيط Median).' },
+  { id: 20, sec: 3, q: 'For the sorted 9-element neighborhood s = np.sort(vect), Min and Max are accessed at:', opts: ['s[1] and s[7]', 's[4] and s[8]', 's[0] and s[4]', 's[0] and s[−1] (index 8)'], ans: 3, expEn: 'In ascending sorted order, the first element s[0] is the Minimum and the last element s[−1] (or s[8]) is the Maximum.', expAr: 'بعد الترتيب التصاعدي، أول عنصر s[0] هو الأصغر (Min) وآخر عنصر s[-1] أو s[8] هو الأكبر (Max).' },
+  { id: 21, sec: 3, q: 'In an image histogram, the X-axis and Y-axis represent:', opts: ['X: Intensity levels, Y: Pixel frequency (count)', 'X: Pixel count, Y: Intensity levels', 'X: Image width, Y: Image height', 'X: Time, Y: Contrast'], ans: 0, expEn: 'A histogram plots intensity values (0 to L−1) on the X-axis against pixel counts (frequency) on the Y-axis.', expAr: 'المحور الأفقي X يمثل درجات الإضاءة (Intensity)، والمحور الرأسي Y يمثل عدد البكسلات المتكررة (Frequency).' },
+  { id: 22, sec: 3, q: 'How many distinct gray levels does a 4-bit grayscale image have?', opts: ['8', '16', '32', '256'], ans: 1, expEn: 'A b-bit image has L = 2^b gray levels. For b = 4: 2^4 = 16 levels (0 to 15).', expAr: 'عدد درجات الإضاءة = 2 أس عدد البتات (2^b)، إذن لصورة 4-bit يكون 2^4 = 16 مستوى.' },
+  { id: 23, sec: 3, q: 'The histogram of a dark image is concentrated at:', opts: ['The high end (near 255)', 'Uniformly everywhere', 'The low end (near 0)', 'The exact middle (128)'], ans: 2, expEn: 'Dark pixels have low intensity values near 0, so the histogram clusters at the left/low end.', expAr: 'الصورة المظلمة أغلب بكسلاتها قيمتها صغيرة قريبة من الصفر، فيتركز الهيستوجرام في الطرف المنخفض.' },
+  { id: 24, sec: 3, q: 'A low-contrast image has a histogram that is:', opts: ['Wide and spread across [0, 255]', 'Perfectly flat', 'Empty', 'Narrow, covering a small range of gray levels'], ans: 3, expEn: 'Low contrast means pixel intensities are tightly clustered in a narrow range.', expAr: 'التباين الضعيف يعني أن كل درجات الإضاءة محصورة في نطاق ضيق (Narrow range).' },
+
+  // SEC 4: 2D GEOMETRIC TRANSFORMATIONS
+  { id: 25, sec: 4, q: 'Operations applied to an object to change its position, orientation, or size are called:', opts: ['Histogram operations', 'Geometric (or Modeling) transformations', 'Spatial smoothing filters', 'Thresholding operations'], ans: 1, expEn: 'Geometric transformations (also called Modeling transformations) modify position, orientation, or size.', expAr: 'العمليات التي تغير موضع أو اتجاه أو حجم الشكل تسمى Geometric أو Modeling Transformations.' },
+  { id: 26, sec: 4, q: 'Why do we use Homogeneous Coordinates (x, y, 1) in 2D transformations?', opts: ['To convert grayscale to RGB', 'To reduce matrices to 2×2', 'To represent all transformations (including translation) as 3×3 matrices', 'To remove rotation angles'], ans: 2, expEn: 'Translation is addition, not 2×2 multiplication; adding a 3rd coordinate h = 1 unifies all transformations as 3×3 matrix multiplications.', expAr: 'الإحداثيات المتجانسة (x, y, 1) بتوحّد كل التحويلات (بما فيها الإزاحة اللي هي جمع) في مصفوفات 3×3 قابلة للضرب.' },
+  { id: 27, sec: 4, q: 'Given matrix M (3×2) and matrix A (3×3), which statement is TRUE?', opts: ['M × A is not available, while A × M gives a 3×2 matrix', 'M × A gives a 3×3 matrix', 'A × M is not available', 'Both give a 3×2 matrix'], ans: 0, expEn: 'Matrix multiplication requires cols(first) = rows(second). For M(3×2)×A(3×3), 2 ≠ 3 (invalid). For A(3×3)×M(3×2), 3 = 3 → 3×2.', expAr: 'شرط ضرب المصفوفات: أعمدة الأولى = صفوف الثانية. في M×A نجد 2≠3 (غير ممكن)، أما A×M فممكن ويعطي 3×2.' },
+  { id: 28, sec: 4, q: "Translating the point P(3, 5) by tx = 4 and ty = −2 gives P':", opts: ['(7, 3)', '(−1, 7)', '(12, −10)', '(7, 7)'], ans: 0, expEn: "x' = 3 + 4 = 7, y' = 5 + (−2) = 3 → (7, 3).", expAr: 'في الإزاحة بنجمع: x\' = 3 + 4 = 7 و y\' = 5 − 2 = 3 ← النقطة (7, 3).' },
+  { id: 29, sec: 4, q: 'Translating the point (6, 9) by 5 units in the x-direction ONLY results in:', opts: ['(11, 14)', '(11, 9)', '(6, 14)', '(11, 0)'], ans: 1, expEn: "When translating in x only, ty = 0: x' = 6 + 5 = 11, y' = 9 + 0 = 9.", expAr: 'الإزاحة في اتجاه x فقط معناها ty = 0، فتصبح النقطة (6+5, 9+0) = (11, 9).' },
+  { id: 30, sec: 4, q: 'When sx and sy are assigned the same value, the transformation is called:', opts: ['Non-uniform scaling', 'Uniform scaling', 'Shearing', 'Reflection'], ans: 1, expEn: 'Equal scaling factors (sx = sy) preserve aspect ratio and produce Uniform Scaling.', expAr: 'عندما يتساوى معامل التحجيم sx = sy نحصل على تحجيم منتظم (Uniform Scaling) يحافظ على نسب الشكل.' },
+  { id: 31, sec: 4, q: 'Scaling the point P(4, 6) with sx = 2 and sy = 0.5 produces:', opts: ['(6, 6.5)', '(2, 12)', '(8, 3)', '(8, 12)'], ans: 2, expEn: "x' = 2 × 4 = 8, y' = 0.5 × 6 = 3 → (8, 3).", expAr: 'في التحجيم بنضرب: x\' = 2×4 = 8 و y\' = 0.5×6 = 3 ← النقطة (8, 3).' },
+  { id: 32, sec: 4, q: 'Scaling the point P(5, 3) by 3 times in the y-direction ONLY gives:', opts: ['(5, 9)', '(0, 9)', '(15, 9)', '(5, 6)'], ans: 0, expEn: "Scaling in y only sets sx = 1 (never 0!): x' = 1 × 5 = 5, y' = 3 × 3 = 9.", expAr: 'التحجيم في y فقط يعني sx = 1 (وليس صفر!)، فتكون النقطة (1×5, 3×3) = (5, 9).' },
+  { id: 33, sec: 4, q: 'In 2D rotation, a positive angle (+θ) rotates an object:', opts: ['Counterclockwise (CCW)', 'Clockwise (CW)', 'Along the x-axis only', 'Without changing orientation'], ans: 0, expEn: 'By convention, positive θ rotates counterclockwise (CCW) and negative θ rotates clockwise (CW).', expAr: 'الزاوية الموجبة (+θ) تدور عكس عقارب الساعة (CCW)، والسالبة (−θ) مع عقارب الساعة (CW).' },
+  { id: 34, sec: 4, q: 'Rotating the point P(3, 4) by +90° around the origin (0, 0) gives:', opts: ['(4, −3)', '(3, −4)', '(−4, 3)', '(−3, −4)'], ans: 2, expEn: "For +90° (cos 90°=0, sin 90°=1): x' = −y = −4, y' = x = 3 → (−4, 3).", expAr: 'قاعدة الدوران +90°: (x, y) ← (−y, x)، إذن (3, 4) تصبح (−4, 3).' },
+  { id: 35, sec: 4, q: 'Rotating the point P(2, 5) by −90° (clockwise) around the origin gives:', opts: ['(−5, 2)', '(5, −2)', '(−2, −5)', '(2, −5)'], ans: 1, expEn: "For −90° (cos(−90°)=0, sin(−90°)=−1): x' = y = 5, y' = −x = −2 → (5, −2).", expAr: 'قاعدة الدوران −90°: (x, y) ← (y, −x)، إذن (2, 5) تصبح (5, −2).' },
+  { id: 36, sec: 4, q: 'Rotating the point P(2, 0) by +30° around the origin gives (cos 30° = √3/2, sin 30° = 0.5):', opts: ['(√3, 1)', '(1, √3)', '(√3, −1)', '(−√3, 1)'], ans: 0, expEn: "x' = 2·cos 30° − 0 = √3, y' = 2·sin 30° + 0 = 1 → (√3, 1).", expAr: 'بالتعويض: x\' = 2×(√3/2) = √3، و y\' = 2×0.5 = 1 ← النقطة (√3, 1).' },
+  { id: 37, sec: 4, q: 'Which equations correctly describe 2D rotation around the origin by angle θ?', opts: ["x' = x cos θ + y sin θ , y' = x sin θ − y cos θ", "x' = x sin θ − y cos θ , y' = x cos θ + y sin θ", "x' = x cos θ − y sin θ , y' = x sin θ + y cos θ", "x' = x + cos θ , y' = y + sin θ"], ans: 2, expEn: "Standard 2D rotation equations derived from polar coordinates: x' = x cos θ − y sin θ and y' = x sin θ + y cos θ.", expAr: 'معادلتا الدوران الأساسيتان: x\' = x cosθ − y sinθ و y\' = x sinθ + y cosθ.' },
+  { id: 38, sec: 4, q: 'Applying a horizontal shear with Shx = 2 (Shy = 0) to P(2, 3) gives:', opts: ['(4, 3)', '(2, 7)', '(6, 3)', '(8, 3)'], ans: 3, expEn: "x' = x + Shx·y = 2 + 2(3) = 8, y' = 3 → (8, 3).", expAr: 'القص الأفقي: x\' = 2 + 2×3 = 8 وتبقى y = 3 ← النقطة (8, 3).' },
+  { id: 39, sec: 4, q: 'Applying a vertical shear with Shy = 3 (Shx = 0) to P(4, 1) gives:', opts: ['(4, 13)', '(7, 1)', '(4, 4)', '(12, 1)'], ans: 0, expEn: "x' = 4, y' = y + Shy·x = 1 + 3(4) = 13 → (4, 13).", expAr: 'القص الرأسي: تبقى x = 4 و y\' = 1 + 3×4 = 13 ← النقطة (4, 13).' },
+  { id: 40, sec: 4, q: 'Reflecting the point P(3, −5) about the y-axis produces:', opts: ['(3, 5)', '(−3, 5)', '(−3, −5)', '(5, −3)'], ans: 2, expEn: 'Reflection about the y-axis negates x while keeping y unchanged: (x, y) → (−x, y) = (−3, −5).', expAr: 'الانعكاس حول محور y يعكس إشارة x فقط: (3, −5) تصبح (−3, −5).' },
+  { id: 41, sec: 4, q: 'Reflecting the point P(6, −2) about the origin (0, 0) produces:', opts: ['(−6, −2)', '(6, 2)', '(−2, 6)', '(−6, 2)'], ans: 3, expEn: 'Reflection about the origin negates both coordinates: (x, y) → (−x, −y) = (−6, 2).', expAr: 'الانعكاس حول نقطة الأصل يعكس إشارتي x و y معاً: (6, −2) تصبح (−6, 2).' },
+  { id: 42, sec: 4, q: 'What is the correct matrix order (left to right) to rotate around a pivot point (xr, yr)?', opts: ['T(−xr, −yr) · R(θ) · T(+xr, +yr)', 'T(+xr, +yr) · R(θ) · T(−xr, −yr)', 'R(θ) · T(+xr, +yr) · T(−xr, −yr)', 'T(+xr, +yr) · T(−xr, −yr) · R(θ)'], ans: 1, expEn: 'Operations multiply right-to-left: first shift pivot to origin T(−), then rotate R(θ), then shift back T(+).', expAr: 'الترتيب من اليمين لليسار: نبدأ بنقل نقطة الارتكاز للأصل T(−) أقصى اليمين، ثم الدوران R، ثم الإرجاع T(+) أقصى اليسار.' },
+  { id: 43, sec: 4, q: 'Scaling P(7, 12) by 2× in x and y around the pivot point (5, 10) gives:', opts: ['(14, 24)', '(4, 4)', '(9, 14)', '(5, 10)'], ans: 2, expEn: '1) Shift by (−5, −10) → (2, 2); 2) Scale ×2 → (4, 4); 3) Shift back (+5, +10) → (9, 14).', expAr: 'نطرح نقطة الارتكاز ← (2, 2)، نضرب في 2 ← (4, 4)، نرجّع نقطة الارتكاز (+5, +10) ← (9, 14).' },
+  { id: 44, sec: 4, q: 'First translate P(1, 2) by (2, 3), then scale the result by (2, 2). The final point is:', opts: ['(4, 7)', '(3, 5)', '(5, 7)', '(6, 10)'], ans: 3, expEn: 'Step 1 (Translate): (1+2, 2+3) = (3, 5). Step 2 (Scale ×2): (3×2, 5×2) = (6, 10).', expAr: 'أولاً إزاحة: (1+2, 2+3) = (3, 5)، ثم تكبير في 2: (6, 10).' },
+
+  // SEC 5: EDGE DETECTION
+  { id: 45, sec: 5, q: 'The Laplacian operator is based on the:', opts: ['First derivative (directional)', 'Second derivative (isotropic / rotation invariant)', 'Histogram CDF', 'Median sorting'], ans: 1, expEn: 'Laplacian uses 2nd derivatives and detects edges equally in all directions (isotropic).', expAr: 'مرشّح Laplacian يعتمد على المشتقة الثانية ويتميز بأنه متماثل في كل الاتجاهات (Isotropic).' },
+  { id: 46, sec: 5, q: 'In an 8-neighbor Laplacian mask with positive center, the center weight and sum of all weights are:', opts: ['Center = 4, Sum = 1', 'Center = 8, Sum = 8', 'Center = 4, Sum = 0', 'Center = 8, Sum = 0'], ans: 3, expEn: '8-neighbor positive-center Laplacian has +8 at the center and −1 at all 8 neighbors: 8 + 8(−1) = 0.', expAr: 'في لابلاسيان 8-جيران ذي المركز الموجب: المركز = 8 والـ 8 جيران = −1، ومجموع الأوزان = 0.' },
+  { id: 47, sec: 5, q: 'The Sobel X mask [−1 0 1; −2 0 2; −1 0 1] measures the horizontal gradient and mainly detects:', opts: ['Vertical edges', 'Horizontal edges', 'Salt noise', 'Uniform regions'], ans: 0, expEn: 'Horizontal intensity differences (left vs. right) peak across vertical edges.', expAr: 'Sobel X يقيس التغيّر الأفقي (بين اليمين واليسار)، وهذا يكتشف الحواف الرأسية (Vertical edges).' },
+  { id: 48, sec: 5, q: 'Compared to Prewitt, the Sobel operator:', opts: ['Uses no smoothing', 'Gives more weight (±2) to center pixels for better smoothing', 'Is a second-derivative operator', 'Has a mask sum of 1'], ans: 1, expEn: 'Sobel assigns ±2 to the center row/column, giving mild smoothing that reduces noise sensitivity compared to Prewitt.', expAr: 'سوبل يعطي وزناً مضاعفاً (±2) للمنتصف فيوفّر تنعيماً أفضل ومقاومة أعلى للضوضاء من بريويت.' },
+  { id: 49, sec: 5, q: 'The sum of coefficients in Sobel, Prewitt, and Laplacian masks is always:', opts: ['1', '9', '−1', '0'], ans: 3, expEn: 'Derivative edge masks sum to 0 so flat (constant-intensity) regions produce a 0 response.', expAr: 'مجموع أوزان أي قناع اكتشاف حواف = 0 دائماً حتى تعطي المناطق ذات اللون الثابت ناتجاً صفرياً.' },
+  { id: 50, sec: 5, q: 'If a pixel has horizontal gradient Gx = 3 and vertical gradient Gy = 4, the gradient magnitude G is:', opts: ['7', '12', '5', '1'], ans: 2, expEn: 'G = √(Gx² + Gy²) = √(3² + 4²) = √25 = 5.', expAr: 'مقدار التدرج G = √(3² + 4²) = √(9 + 16) = √25 = 5.' },
+  { id: 51, sec: 5, q: 'Applying Prewitt X [−1 0 1; −1 0 1; −1 0 1] to the 3×3 patch [[10,20,30], [10,20,30], [10,20,30]] gives:', opts: ['0', '60', '80', '−60'], ans: 1, expEn: 'Prewitt X = (−10−10−10) + (30+30+30) = −30 + 90 = 60.', expAr: 'العمود الأيسر × (−1) = −30، والعمود الأيمن × (+1) = +90، والمجموع = 60.' },
+  { id: 52, sec: 5, q: 'Applying Sobel X [−1 0 1; −2 0 2; −1 0 1] to the same patch [[10,20,30], [10,20,30], [10,20,30]] gives:', opts: ['60', '0', '80', '120'], ans: 2, expEn: 'Sobel X = (−10−20−10) + (30+60+30) = −40 + 120 = 80.', expAr: 'العمود الأيسر (−10−20−10 = −40) + العمود الأيمن (30+60+30 = 120) = 80.' },
+  { id: 53, sec: 5, q: 'Why does the Python Sobel code convert img to float32 before convolution?', opts: ['To prevent uint8 overflow/underflow with negative weights and values > 255', 'To double the image width', 'To convert grayscale to RGB', 'Because cv.imshow requires float32'], ans: 0, expEn: 'uint8 cannot store negative numbers or values above 255; float32 prevents wrap-around errors during convolution.', expAr: 'النوع uint8 لا يقبل أرقاماً سالبة ولا أكبر من 255، فالتحويل إلى float32 يمنع أخطاء الـ Overflow/Underflow.' },
+  { id: 54, sec: 5, q: 'What does np.clip(sobel_result, 0, 255).astype("uint8") do before displaying the edge map?', opts: ['Deletes border pixels', 'Sorts pixel values', 'Computes the square root', 'Clamps values to [0, 255] and converts to 8-bit unsigned integer'], ans: 3, expEn: 'np.clip clamps any magnitude > 255 to 255 (and < 0 to 0), then astype("uint8") prepares it for OpenCV display.', expAr: 'يقص القيم لتبقى داخل [0, 255] ويحوّلها إلى uint8 لكي تعرضها OpenCV بشكل صحيح.' },
+
+  // SEC 6: HISTOGRAM EQUALIZATION
+  { id: 55, sec: 6, q: 'The main goal of Histogram Equalization is to:', opts: ['Remove Salt-and-Pepper noise', 'Detect vertical edges', 'Spread intensities across [0, 255] to improve contrast', 'Reduce image dimensions'], ans: 2, expEn: 'Histogram equalization redistributes clustered intensities across the full range to boost contrast.', expAr: 'الهدف الأساسي هو فرد توزيع الإضاءة على كامل المدى [0, 255] لتحسين تباين الصورة.' },
+  { id: 56, sec: 6, q: 'In a 4×4 image (16 pixels), if intensity rk appears 4 times, its PDF value p(rk) is:', opts: ['0.25', '64', '4', '0.5'], ans: 0, expEn: 'PDF(rk) = nk / (M×N) = 4 / 16 = 0.25 (division, never multiplication!).', expAr: 'قانون الـ PDF هو القسمة: nk ÷ (M×N) = 4 ÷ 16 = 0.25.' },
+  { id: 57, sec: 6, q: 'The sum of all PDF values of an image always equals:', opts: ['0', '255', '1', 'M × N'], ans: 2, expEn: 'Since PDF represents normalized probabilities, their total sum is always 1.', expAr: 'مجموع احتمالات الـ PDF لجميع مستويات الإضاءة يساوي 1 دائماً.' },
+  { id: 58, sec: 6, q: 'The CDF (Cumulative Distribution Function) of an image is:', opts: ['Always decreasing', 'Equal to the PDF', 'Ends at 255', 'Monotonically non-decreasing and ends at 1'], ans: 3, expEn: 'CDF accumulates non-negative PDF values from level 0 up to L−1, so it never decreases and ends at 1.', expAr: 'دالة CDF تجمع قيم الـ PDF تراكمياً، لذلك لا تتناقص أبداً وتنتهي عند القيمة 1.' },
+  { id: 59, sec: 6, q: 'For an 8-bit image (L = 256), if CDF(rk) = 0.5, the equalized intensity sk = round(CDF × 255) is:', opts: ['127', '128', '255', '50'], ans: 1, expEn: 'round(0.5 × 255) = round(127.5) = 128.', expAr: 'بالتعويض: 0.5 × 255 = 127.5، وبعد التقريب لأقرب عدد صحيح تصبح 128.' },
+  { id: 60, sec: 6, q: 'For a 3-bit image (L = 8, L−1 = 7), if CDF(rk) = 0.25, the equalized value sk is:', opts: ['2', '1', '4', '7'], ans: 0, expEn: 'round(0.25 × 7) = round(1.75) = 2.', expAr: 'لصورة 3-bit نضرب في 7: 0.25 × 7 = 1.75، وبالتقريب تصبح 2.' },
+  { id: 61, sec: 6, q: 'Why is minlength=256 passed to np.bincount(img.flatten(), minlength=256)?', opts: ['To resize the image to 256×256', 'To remove pixels > 256', 'To ensure the histogram always has 256 bins (0 to 255)', 'To compute the square root'], ans: 2, expEn: 'If the brightest pixel is < 255, bincount would return a shorter array; minlength=256 pads it to 256 bins.', expAr: 'تضمن أن طول مصفوفة الهيستوجرام دائماً 256 خانة (من 0 لـ 255) حتى لو الصورة مفيهاش بكسلات بيضاء.' },
+  { id: 62, sec: 6, q: 'Which NumPy function computes the CDF from the PDF array in the Python code?', opts: ['np.sum(pdf)', 'np.cumsum(pdf)', 'np.sort(pdf)', 'np.clip(pdf)'], ans: 1, expEn: 'np.cumsum(pdf) computes the cumulative sum across all intensity bins, producing the CDF.', expAr: 'دالة np.cumsum(pdf) تحسب المجموع التراكمي (CDF) لعناصر الـ PDF.' },
+  { id: 63, sec: 6, q: 'In eq_img_list = [histogram_map[p] for p in img_list], what role does histogram_map play?', opts: ['A 3×3 convolution kernel', 'A rotation matrix', 'A padding border', 'A Lookup Table (LUT) mapping old pixel values to new ones'], ans: 3, expEn: 'histogram_map is indexed by each original pixel intensity p to look up its new equalized value.', expAr: 'تعمل كمصفوفة تحويل (Lookup Table — LUT) لاستبدال كل قيمة بكسل قديمة p بقيمتها الجديدة.' },
+  { id: 64, sec: 6, q: 'What does np.reshape(eq_img_list, img.shape) do at the end of the Histogram Equalization code?', opts: ['Converts the 1D mapped pixel list back to the original 2D image shape', 'Flattens the image to 1D', 'Normalizes pixels to [0, 1]', 'Calculates the histogram'], ans: 0, expEn: 'After flattening and mapping in 1D, np.reshape restores the 2D (height, width) matrix for display.', expAr: 'يعيد تشكيل قائمة البكسلات الـ 1D لتعود مصفوفة ثنائية الأبعاد بنفس أبعاد الصورة الأصلية.' },
+];
+
+// ============================================================================
+// 2. APPLICATION STATE
+// ============================================================================
+let state = {
+  mode: 'practice',       // 'practice' | 'quiz'
+  section: 'all',         // 'all' | 1..6
+  deck: [...QUESTIONS],   // currently active filtered/shuffled questions
+  idx: 0,                 // current index in practice mode
+  answers: {},            // { questionId: chosenOptionIndex }
+  quizSubmitted: false,
+  quizFilterWrong: false,
+};
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+function getFilteredDeck(sec) {
+  return sec === 'all' ? [...QUESTIONS] : QUESTIONS.filter(q => q.sec === sec);
+}
+
+// ============================================================================
+// 3. ACTIONS
+// ============================================================================
+function setMode(m) {
+  state.mode = m;
+  state.quizSubmitted = false;
+  state.quizFilterWrong = false;
+  state.answers = {};
+  state.idx = 0;
+  document.getElementById('btn-practice').classList.toggle('active', m === 'practice');
+  document.getElementById('btn-quiz').classList.toggle('active', m === 'quiz');
+  render();
+}
+
+function setSection(sec) {
+  state.section = sec;
+  state.deck = getFilteredDeck(sec);
+  state.idx = 0;
+  state.answers = {};
+  state.quizSubmitted = false;
+  state.quizFilterWrong = false;
+  renderPills();
+  renderDefs();
+  render();
+}
+
+function shuffleQuestions() {
+  for (let i = state.deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+  }
+  state.idx = 0;
+  state.answers = {};
+  state.quizSubmitted = false;
+  state.quizFilterWrong = false;
+  render();
+}
+
+function resetCurrent() {
+  state.answers = {};
+  state.idx = 0;
+  state.quizSubmitted = false;
+  state.quizFilterWrong = false;
+  render();
+}
+
+function toggleDefs() {
+  const el = document.getElementById('def-drawer');
+  el.classList.toggle('open');
+}
+
+function chooseOption(qId, optIdx) {
+  if (state.mode === 'practice') {
+    if (state.answers[qId] !== undefined) return; // lock once answered in practice
+    state.answers[qId] = optIdx;
+    render();
+  } else {
+    if (state.quizSubmitted) return;
+    state.answers[qId] = optIdx;
+    render();
+  }
+}
+
+function goToIdx(i) {
+  if (i >= 0 && i < state.deck.length) {
+    state.idx = i;
+    render();
+  }
+}
+
+function submitQuiz() {
+  state.quizSubmitted = true;
+  state.quizFilterWrong = false;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleWrongFilter() {
+  state.quizFilterWrong = !state.quizFilterWrong;
+  render();
+}
+
+// ============================================================================
+// 4. RENDERING
+// ============================================================================
+function renderPills() {
+  const container = document.getElementById('sec-pills');
+  container.innerHTML = SECTIONS.map(s => `
+    <button class="sec-pill ${state.section === s.id ? 'active' : ''}" onclick="setSection(${s.id === 'all' ? "'all'" : s.id})">
+      ${s.label}
+    </button>
+  `).join('');
+}
+
+function renderDefs() {
+  const list = state.section === 'all' ? DEFINITIONS : DEFINITIONS.filter(d => d.sec === state.section);
+  document.getElementById('def-grid').innerHTML = list.map(d => `
+    <div class="def-mini">
+      <div class="def-mini-title">${d.title}</div>
+      <div>${d.html}</div>
+    </div>
+  `).join('');
+}
+
+function renderQuestionCard(qObj, displayNum, reveal) {
+  const chosen = state.answers[qObj.id];
+  const isAnswered = chosen !== undefined;
+  const isCorrect = isAnswered && chosen === qObj.ans;
+
+  const optsHtml = qObj.opts.map((optText, i) => {
+    let cls = 'opt-btn';
+    if (reveal) {
+      if (i === qObj.ans) cls += ' correct';
+      else if (i === chosen && i !== qObj.ans) cls += ' wrong';
+    } else if (i === chosen) {
+      cls += ' selected';
+    }
+    const disabled = (state.mode === 'practice' && isAnswered) || (state.mode === 'quiz' && state.quizSubmitted);
+    return `<button class="${cls}" ${disabled ? 'disabled' : ''} onclick="chooseOption(${qObj.id}, ${i})">
+      <span class="opt-letter">${LETTERS[i]}</span>
+      <span>${optText}</span>
+    </button>`;
+  }).join('');
+
+  let expHtml = '';
+  if (reveal) {
+    const statusCls = isCorrect ? 'is-correct' : 'is-wrong';
+    const headerText = isCorrect
+      ? `✅ Correct! (${LETTERS[qObj.ans]}) — إجابة صحيحة`
+      : (isAnswered
+          ? `❌ Incorrect — You chose ${LETTERS[chosen]} | Correct Answer: ${LETTERS[qObj.ans]} (${qObj.opts[qObj.ans]})`
+          : `⚠️ Unanswered | Correct Answer: ${LETTERS[qObj.ans]} (${qObj.opts[qObj.ans]})`);
+    expHtml = `<div class="exp-box ${statusCls}">
+      <div class="exp-header">${headerText}</div>
+      <div class="exp-en"><strong>Why:</strong> ${qObj.expEn}</div>
+      <div class="exp-ar"><strong>الشرح:</strong> ${qObj.expAr}</div>
+    </div>`;
+  }
+
+  return `<div class="q-card">
+    <div class="q-meta">
+      <div class="q-badge">
+        <span class="q-num">Q${displayNum}</span>
+        <span class="q-sec-tag">Section ${qObj.sec}</span>
+      </div>
+    </div>
+    <p class="q-text">${qObj.q}</p>
+    <div class="opts-grid">${optsHtml}</div>
+    ${expHtml}
+  </div>`;
+}
+
+function render() {
+  const total = state.deck.length;
+  const answeredIds = state.deck.filter(q => state.answers[q.id] !== undefined);
+  const correctCount = answeredIds.filter(q => state.answers[q.id] === q.ans).length;
+
+  // Update status bar
+  const fillPct = total ? Math.round((answeredIds.length / total) * 100) : 0;
+  document.getElementById('progress-fill').style.width = fillPct + '%';
+
+  const app = document.getElementById('app');
+
+  if (state.mode === 'practice') {
+    document.getElementById('status-left').textContent = `Question ${state.idx + 1} of ${total}`;
+    document.getElementById('status-right').textContent = `Score: ${correctCount} / ${answeredIds.length} answered`;
+
+    const dotsHtml = `<div class="nav-dots">${state.deck.map((q, i) => {
+      const ch = state.answers[q.id];
+      let c = 'nav-dot';
+      if (i === state.idx) c += ' current';
+      if (ch !== undefined) c += (ch === q.ans ? ' dot-ok' : ' dot-wrong');
+      return `<button class="${c}" onclick="goToIdx(${i})">${i + 1}</button>`;
+    }).join('')}</div>`;
+
+    const currentQ = state.deck[state.idx];
+    const reveal = state.answers[currentQ.id] !== undefined;
+    const cardHtml = renderQuestionCard(currentQ, state.idx + 1, reveal);
+
+    const navHtml = `<div class="practice-nav">
+      <button class="btn-outline" onclick="goToIdx(${state.idx - 1})" ${state.idx === 0 ? 'disabled' : ''}>← Previous</button>
+      <span style="font-size:13px;color:var(--muted);font-weight:700;">${reveal ? 'Click Next to continue' : 'Select an answer for instant feedback'}</span>
+      <button class="btn-primary" onclick="goToIdx(${state.idx + 1})" ${state.idx === total - 1 ? 'disabled' : ''}>Next →</button>
+    </div>`;
+
+    app.innerHTML = dotsHtml + cardHtml + navHtml;
+  } else {
+    // QUIZ MODE
+    document.getElementById('status-left').textContent = `Answered: ${answeredIds.length} / ${total}`;
+    document.getElementById('status-right').textContent = state.quizSubmitted
+      ? `Final Score: ${correctCount} / ${total} (${Math.round((correctCount / total) * 100)}%)`
+      : 'Quiz in progress...';
+
+    let topBanner = '';
+    if (state.quizSubmitted) {
+      const pct = Math.round((correctCount / total) * 100);
+      const wrongCount = total - correctCount;
+      topBanner = `<div class="summary-card">
+        <div>
+          <div class="score-big">${correctCount} / ${total} (${pct}%)</div>
+          <div class="score-sub">✅ Correct: ${correctCount} &nbsp;|&nbsp; ❌ Wrong / Unanswered: ${wrongCount}</div>
+        </div>
+        <div class="util-group">
+          <button class="btn-outline" onclick="toggleWrongFilter()">${state.quizFilterWrong ? 'Show All Questions' : '🔍 Show Wrong Only (' + wrongCount + ')'}</button>
+          <button class="btn-primary" onclick="resetCurrent()">↺ Retake Quiz</button>
+        </div>
+      </div>`;
+    }
+
+    const cardsHtml = state.deck
+      .map((q, i) => ({ q, num: i + 1 }))
+      .filter(({ q }) => !state.quizFilterWrong || state.answers[q.id] !== q.ans)
+      .map(({ q, num }) => renderQuestionCard(q, num, state.quizSubmitted))
+      .join('');
+
+    const submitBar = !state.quizSubmitted
+      ? `<div class="quiz-submit-bar">
+          <span style="font-weight:700;color:var(--accent-text);">Answered ${answeredIds.length} of ${total} questions</span>
+          <button class="btn-primary" onclick="submitQuiz()">✅ Submit &amp; Grade Quiz (تصحيح الكويز)</button>
+        </div>`
+      : '';
+
+    app.innerHTML = topBanner + (cardsHtml || '<div class="q-card" style="text-align:center;font-weight:700;color:var(--accent-text);">🎉 Perfect score! No wrong answers to review.</div>') + submitBar;
+  }
+}
+
+// Keyboard shortcuts in Practice Mode (Left/Right arrows)
+document.addEventListener('keydown', (e) => {
+  if (state.mode !== 'practice') return;
+  if (e.key === 'ArrowRight') goToIdx(state.idx + 1);
+  if (e.key === 'ArrowLeft') goToIdx(state.idx - 1);
+});
+
+// Init
+renderPills();
+renderDefs();
+render();
+</script>
+</body>
+</html>
